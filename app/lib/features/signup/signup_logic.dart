@@ -85,7 +85,7 @@ class SignupLogic {
 
   /// AC-1, AC-3: ความยาว >= min_password_length
   static bool isPasswordLongEnough(String password) =>
-      password.length >= SignupRules.minPasswordLength;
+      password.length > SignupRules.minPasswordLength;
 
   /// AC-1 / AC-3: แสดง error เมื่อยาว 1 ถึง min-1 ตัว — ช่องว่าง (0) ไม่ใช่ error (ui-spec Q-3)
   // ASSUMPTION: นับความยาวรหัสผ่านเป็น UTF-16 code unit (String.length) — ui-spec Q-19
