@@ -1,6 +1,6 @@
 # กติกาเกม: บันทึกการกินน้ำ (water)
 
-> สถานะ: พร้อมรีวิว · ผู้เขียน: Design agent · ผู้ตรวจ: เพื่อน A · อ้างอิง: requirements.md, ux-flow.md
+> สถานะ: พร้อมรีวิว · ผู้เขียน: Design agent · ผู้ตรวจ: เพื่อน B · อ้างอิง: requirements.md, ux-flow.md
 
 ## 1. ค่าหลัก
 
