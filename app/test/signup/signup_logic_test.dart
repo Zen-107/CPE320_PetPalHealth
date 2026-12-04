@@ -72,6 +72,53 @@ void main() {
     });
   });
 
+  // BOUNDARY: กันบั๊กถอยกลับ (`>` แทน `>=` ใน isPasswordLongEnough)
+  // กติกาจากเอกสาร: game-rules §1 min_password_length = 6, requirements AC-1 / AC-3
+  //   ความยาว 0         → ไม่แสดง error (ui-spec Q-3) แต่ส่งไม่ได้
+  //   ความยาว 1 ถึง 5   → แสดง error และปุ่ม disabled
+  //   ความยาว 6 ขึ้นไป  → ผ่าน
+  group('BOUNDARY AC-1 / AC-3 ความยาวรหัสผ่าน 0, 1, min-1, min, min+1', () {
+    const min = SignupRules.minPasswordLength;
+
+    test('BOUNDARY_min_password_length_is_6_per_game_rules', () {
+      // ยึดค่าเอกสารไว้ก่อน เทสต์ด้านล่างอ้าง SignupRules.minPasswordLength
+      expect(min, 6);
+    });
+
+    // (ความยาว, ยาวพอ, แสดง error) — ค่าคาดหวังมาจาก AC-1 / AC-3 / ui-spec Q-3
+    final cases = <(int, bool, bool)>[
+      (0, false, false),
+      (1, false, true),
+      (min - 1, false, true),
+      (min, true, false),
+      (min + 1, true, false),
+    ];
+
+    for (final (len, longEnough, showsError) in cases) {
+      final pw = 'a' * len;
+
+      test('BOUNDARY_isPasswordLongEnough_len_${len}_is_$longEnough', () {
+        expect(pw.length, len);
+        expect(SignupLogic.isPasswordLongEnough(pw), longEnough);
+      });
+
+      test('BOUNDARY_showsPasswordError_len_${len}_is_$showsError', () {
+        expect(SignupLogic.showsPasswordError(pw), showsError);
+      });
+
+      test('BOUNDARY_canSubmitCredentials_len_${len}_is_$longEnough', () {
+        expect(SignupLogic.canSubmitCredentials('new@email.com', pw),
+            longEnough);
+      });
+    }
+
+    test('BOUNDARY_invalid_email_with_password_len_min_cannot_submit', () {
+      // ปุ่มต้องการทั้งอีเมลถูกรูปแบบและรหัสยาวพอ — รหัสยาวพอดีไม่ทำให้อีเมลผิดผ่าน
+      expect(SignupLogic.canSubmitCredentials('not-an-email', 'a' * min),
+          isFalse);
+    });
+  });
+
   group('AC-4 / AC-5 Display Name จากหน้าอีเมล', () {
     test('AC4_empty_display_name_uses_email_local_part', () {
       final r = SignupLogic.resolveDisplayName('', 'alexander@email.com');

@@ -3,6 +3,7 @@
 > ผู้ทดสอบ: QA agent · วันที่ 2026-10-30 · อ้างอิง: requirements.md, game-rules.md, ux-flow.md, ui-spec.md, logs/20261030-1035_dev_signup.md, logs/20261030-1112_dev_signup.md (dev v2)
 > เทสต์อยู่ใน `app/test/signup/` (3 ไฟล์) · รันด้วย `flutter test` จาก `app/` · ไม่ได้แก้โค้ดใน `app/lib/`
 > **รอบ 2 (QA v2, 11:14–11:18):** dev แก้ BUG-1 และช่องอายุ (D-c) แล้ว — QA เพิ่ม 16 เทสต์ เปลี่ยนชื่อ 1 เทสต์ ไม่ได้เปลี่ยนค่าคาดหวังของเทสต์เดิม
+> **รอบ 3 (2026-12-04, แก้ BUG-2 ความยาวรหัสผ่าน):** dev แก้ `isPasswordLongEnough` กลับเป็น `>=` แล้ว QA เพิ่มเทสต์ค่าขอบ 32 เทสต์ ไม่ได้เปลี่ยนค่าคาดหวังของเทสต์เดิม และไม่ได้แก้โค้ดใน `app/lib/`
 
 ## 0. ข้อตัดสิน (DECIDED)
 
@@ -16,14 +17,14 @@
 
 | รายการ | ค่า |
 |---|---|
-| เทสต์ signup | 114 (unit logic 36 · unit repository/controller 28 · widget 50) — รอบ 1 มี 98, รอบ 2 เพิ่ม 16 |
-| ผ่าน / ไม่ผ่าน (signup) | 114 / 0 |
-| `flutter test` ทั้งแอป | 410 เทสต์: ผ่าน 410 / ไม่ผ่าน 0 (เทสต์นอก signup 296 ผ่านทั้งหมด) |
+| เทสต์ signup | 146 (unit logic 53, unit repository/controller 35, widget 58) รอบ 1 มี 98, รอบ 2 เพิ่ม 16, รอบ 3 เพิ่ม 32 |
+| ผ่าน / ไม่ผ่าน (signup) | 146 / 0 |
+| `flutter test` ทั้งแอป (รอบ 3) | 1199 เทสต์: ผ่าน 1199 / ไม่ผ่าน 0 (ก่อนเพิ่มเทสต์รอบ 3 มี 1167 เทสต์ ผ่านทั้งหมด) |
 | `flutter analyze test/signup` | No issues found |
 | AC ทั้งหมด 8 ข้อ | 8 มีเทสต์ · ผ่านครบ 8 |
 | EC ทั้งหมด 5 ข้อ | 5 มีเทสต์ · ผ่านทั้ง 5 |
 | AC/EC ที่ยังไม่มีเทสต์ | ไม่มี |
-| Bug | รวม 1 (BUG-1) — **แก้แล้ว (Fixed, QA verified รอบ 2)** · bug ใหม่รอบ 2: 0 |
+| Bug | รวม 2 ข้อ BUG-1 **แก้แล้ว (QA verified รอบ 2)** และ BUG-2 **แก้แล้ว (QA verified รอบ 3)** bug ใหม่รอบ 3: 0 |
 | คำถามถึงเอกสาร | เดิม 6 → DECIDED ทั้ง 6 (D-a/D-b ชั่วคราว) · ใหม่ค้าง 1 (§5 ข้อ 7) |
 
 ไฟล์: `signup_logic_test.dart` (L), `signup_repository_test.dart` (R), `signup_screens_test.dart` (W)
@@ -50,6 +51,13 @@
 | AC-3 | AC3_EDGE_new_password_exactly_6_saved_and_usable (R) | ผ่าน |
 | AC-3 | AC3_new_password_5_chars_shows_warning_and_save_rejected (W) | ผ่าน |
 | AC-3 | AC3_EDGE_new_password_6_chars_saves_and_goes_S2_with_message (W) | ผ่าน |
+| AC-1, AC-3, BUG-2 | BOUNDARY_min_password_length_is_6_per_game_rules (L) **ใหม่รอบ 3** | ผ่าน |
+| AC-1, AC-3, BUG-2 | BOUNDARY_isPasswordLongEnough_len_N, BOUNDARY_showsPasswordError_len_N, BOUNDARY_canSubmitCredentials_len_N ที่ N = 0, 1, 5, 6, 7 รวม 15 เทสต์ (L) **ใหม่รอบ 3** | ผ่าน |
+| AC-1, BUG-2 | BOUNDARY_invalid_email_with_password_len_min_cannot_submit (L) **ใหม่รอบ 3** | ผ่าน |
+| AC-3, BUG-2 | BOUNDARY_AC3_repository_reset_len_min_minus_1_rejected_old_password_kept, BOUNDARY_AC3_repository_reset_len_0_rejected, BOUNDARY_AC3_repository_reset_len_6_saved_and_usable, BOUNDARY_AC3_repository_reset_len_7_saved_and_usable, BOUNDARY_AC3_controller_reset_len_min_minus_1_false_len_min_true (R) **ใหม่รอบ 3** | ผ่าน |
+| AC-1, BUG-2 | BOUNDARY_AC1_repository_signup_len_min_minus_1_rejected, BOUNDARY_AC1_repository_signup_len_min_accepted (R) **ใหม่รอบ 3** | ผ่าน |
+| AC-1, BUG-2 | BOUNDARY_AC1_S2_password_len_N_error_X_button_Y ที่ N = 0, 1, 5, 6, 7 รวม 5 เทสต์ (W) **ใหม่รอบ 3** | ผ่าน |
+| AC-3, BUG-2 | BOUNDARY_AC3_S5_new_password_len_N_error_X_save_Y ที่ N = 5, 6, 7 รวม 3 เทสต์ (W) **ใหม่รอบ 3** | ผ่าน |
 | AC-4 | AC4_empty_display_name_uses_email_local_part (L) | ผ่าน |
 | AC-4 | AC4_typed_display_name_is_kept (L) | ผ่าน |
 | AC-4 | AC4_save_without_display_name_stores_email_local_part (R) | ผ่าน |
@@ -142,6 +150,18 @@
 - ผลจริงรอบ 1: `abcd...st` (ชื่อถูกตัดเหลือ 20 ตัวก่อนบันทึก)
 - ผลจริงรอบ 2: แสดง `abcd...yz` และ `profile.displayName == 'abcdefghijklmnopqrstuvwxyz'` — ยืนยันด้วย `AC5_long_...` (L), `DECIDED_Da_email_name_over_20_saved_full_not_capped` (L), `DECIDED_Da_long_email_name_saved_full_home_shows_abcd_dots_yz` (R), `DECIDED_Da_long_email_name_banner_abcd_dots_yz_repo_stores_full` (W)
 
+### BUG-2 (ความรุนแรง: สูง) สถานะ: **แก้แล้ว (dev รอบ 3, QA verified รอบ 3 วันที่ 2026-12-04)** รหัสผ่านยาวพอดี 6 ตัวถูกปฏิเสธ
+- สาเหตุ: commit `23b3f64` เปลี่ยน `SignupLogic.isPasswordLongEnough` ใน `app/lib/features/signup/signup_logic.dart` บรรทัด 88 จาก `>=` เป็น `>` ทุกจุดที่ตรวจความยาวรหัสผ่าน (หน้า S-2, หน้า S-5, controller และ `_checkPassword` ใน repository) เรียกฟังก์ชันนี้ จึงพังพร้อมกันทั้งหมด
+- ขั้นตอนทำซ้ำ: หน้า S-2 กรอกอีเมลที่ถูกต้องและรหัสผ่าน `abcdef` (6 ตัว)
+- ผลที่คาด (AC-1, AC-3, game-rules min_password_length = 6): ไม่มี error และกดสมัครได้
+- ผลจริงก่อนแก้: แสดง "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร" และปุ่มสมัคร disabled
+- commit `0aebb57` ที่ชื่อ fix(signup) แก้เฉพาะ `docs/signup/review.md` และไฟล์ log ไม่ได้แก้โค้ด บั๊กจึงยังอยู่จนถึงรอบ 3
+- การแก้: เปลี่ยนกลับเป็น `password.length >= SignupRules.minPasswordLength` หนึ่งบรรทัด
+- การยืนยัน: QA ใส่ `>` กลับเข้าไปในสำเนาของ `app/` (นอกโปรเจกต์) แล้วรัน `flutter test test/signup` ได้ผ่าน 133 / ไม่ผ่าน 13 โดย 4 ข้อเป็นเทสต์เดิม (AC1_EDGE_password_exactly_6_no_error_can_submit, AC3_new_password_5_rejected_6_accepted, AC3_EDGE_new_password_exactly_6_saved_and_usable, AC1_EDGE_password_6_chars_no_error_button_enabled กับ AC3_EDGE_new_password_6_chars_saves_and_goes_S2_with_message) และ 9 ข้อเป็นเทสต์ใหม่ที่ความยาว 6 แปลว่าเทสต์เดิมจับบั๊กนี้ได้อยู่แล้ว ตัวเลข 114 ผ่านใน review.md รอบก่อนจึงไม่ได้มาจากการรันบนโค้ดที่มีบั๊ก
+
+### Bug ใหม่รอบ 3
+ไม่พบ
+
 ### Bug ใหม่รอบ 2
 ไม่พบ — ช่องอายุ "25.5", "2.5", "-3", "abc" ไม่ถูกเปลี่ยนค่าและบันทึกไม่ได้ · logic ปฏิเสธ "+25", "0x19" ด้วย · Display Name ที่พิมพ์เองยังจำกัด 20 ตัว
 
@@ -180,6 +200,11 @@
 | 5 (รอบ 2) | `flutter test test/signup` 11:15:40–11:16:03 | 114 ผ่าน / 0 ไม่ผ่าน |
 | — (รอบ 2) | `flutter analyze test/signup` | No issues found |
 | 6 (รอบ 2) | `flutter test` (ทั้งแอป) 11:16:16–11:17:04 | **410 เทสต์: 410 ผ่าน / 0 ไม่ผ่าน** (296 เดิม + 114 signup) |
+| 7 (รอบ 3, dev) | `flutter test test/signup` หลังแก้ `>=` | 114 ผ่าน / 0 ไม่ผ่าน |
+| 8 (รอบ 3) | `flutter test` (ทั้งแอป) ก่อนเพิ่มเทสต์ | 1167 ผ่าน / 0 ไม่ผ่าน |
+| 9 (รอบ 3) | `flutter test test/signup` หลังเพิ่มเทสต์ | 146 ผ่าน / 0 ไม่ผ่าน |
+| 10 (รอบ 3) | `flutter test test/signup` บนสำเนาที่ใส่บั๊ก `>` กลับ | 133 ผ่าน / 13 ไม่ผ่าน (ตามคาด ทุกข้อที่ไม่ผ่านเป็นกรณีความยาว 6) |
+| 11 (รอบ 3) | `flutter test` (ทั้งแอป) | **1199 เทสต์: 1199 ผ่าน / 0 ไม่ผ่าน** |
 
 รอบ 2: เทสต์ใหม่ 16 (L 5 · R 3 · W 8 โดย W มี 4 เทสต์ที่สร้างจาก loop เดียว) · เปลี่ยนชื่อ 1 · QA แก้เทสต์เพราะเทสต์ผิด 0 · ไม่ได้เปลี่ยนค่าคาดหวังของเทสต์เดิม
 
