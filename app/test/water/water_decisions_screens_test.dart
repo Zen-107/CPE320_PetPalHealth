@@ -124,7 +124,7 @@ void main() {
           WaterState(cups: 3, lastLoggedAt: dt(10, 8, 9, 0), history: const []));
       expectPetMood(tester, PetMood.critical);
       await tapLog(tester);
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 4 แก้ว');
+      expect(textOf(tester, countText), '4 แก้ว');
       expectPetMood(tester, PetMood.tired);
       expect(textOf(tester, statusText), tired);
     });
@@ -136,7 +136,7 @@ void main() {
           WaterState(cups: 6, lastLoggedAt: dt(10, 8, 9, 0), history: const []));
       expectPetMood(tester, PetMood.tired);
       await tapLog(tester);
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 7 แก้ว');
+      expect(textOf(tester, countText), '7 แก้ว');
       expectPetMood(tester, PetMood.happy);
       expect(textOf(tester, statusText), happy);
     });
@@ -231,7 +231,7 @@ void main() {
       now = dt(10, 7, 9, 0);
       await pumpWith(tester, stored);
       expect(tester.takeException(), isNull);
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 3 แก้ว');
+      expect(textOf(tester, countText), '3 แก้ว');
       expect(textOf(tester, energyText), '37.5%');
       expectPetMood(tester, PetMood.critical);
     });
@@ -245,7 +245,7 @@ void main() {
       expect(tester.takeException(), isNull);
       // ไม่ assert ว่าบันทึกได้หรือไม่ (เอกสารไม่กำหนด) — ตรวจเฉพาะห้ามลบ/ลดข้อมูล
       expect(c.cups, anyOf(3, 4));
-      expect(textOf(tester, countText), 'จำนวนน้ำ: ${c.cups} แก้ว');
+      expect(textOf(tester, countText), '${c.cups} แก้ว');
       expect(c.state.history.first, rec(10, 7, 6));
       expect(c.state.history.last.date, DateTime(2026, 10, 8));
       expect(c.state.history.last.cups, c.cups);
@@ -281,12 +281,12 @@ void main() {
       now = dt(10, 8, 10, 0);
       await pumpApp(tester, SharedPrefsWaterRepository());
       expect(tester.takeException(), isNull);
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 0 แก้ว');
+      expect(textOf(tester, countText), '0 แก้ว');
       expect(textOf(tester, energyText), '0%');
       expect(textOf(tester, statusText), critical);
       expectPetMood(tester, PetMood.critical);
       await tapLog(tester);
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 1 แก้ว');
+      expect(textOf(tester, countText), '1 แก้ว');
     });
 
     testWidgets('EDGE_S2_bad_history_prefs_shows_empty_report_no_crash',

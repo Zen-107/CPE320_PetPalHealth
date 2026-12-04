@@ -65,6 +65,8 @@ class WaterRules {
   // DECIDED: Zen-107 2026-10-08 — นับ 2 วินาทีตั้งแต่ Toast แสดงเต็มจอ ไม่นับเวลา
   // animation (ux-flow.md §6) — SnackBar เริ่มจับเวลา duration หลัง animation
   // เข้าเสร็จแล้วอยู่แล้ว
+  // NOTE: ux-flow.md S-1 รอบใหม่เขียนว่า 3 วินาที แต่ game-rules.md §4 และข้อตัดสินทีม
+  // ยังเป็น 2 วินาที — ตัวเลขกติกายึด game-rules.md จึงคง 2 ไว้ รอทีมยืนยัน
   static const int antiSpamToastSeconds = 2;
 
   // ---------------------------------------------------------------------------
@@ -72,13 +74,18 @@ class WaterRules {
   // ---------------------------------------------------------------------------
   // DECIDED: team 2026-10-08 — ข้อความ Toast ตาม AC-3 (ux-flow.md §4 แก้ให้ตรงแล้ว)
   static const String antiSpamMessage = 'กรุณารอสักครู่ (1 แก้วต่อ 5 นาที)';
-  static const String logButtonText = 'ดื่มน้ำ 1 แก้ว';
+  // ux-flow.md S-1 (design รอบ demo/record-water): ปุ่มแสดงแค่ "+"
+  static const String logButtonText = '+';
+  // ASSUMPTION: ปุ่ม "+" ไม่มีคำอธิบายบนปุ่มแล้ว จึงคงคำไทยไว้เป็น tooltip และ
+  // ข้อความสำหรับโปรแกรมอ่านหน้าจอ
+  static const String logButtonTooltip = 'ดื่มน้ำ 1 แก้ว';
   static const String monthlyReportButtonText = 'รายงานรายเดือน';
-  static const String monthlyReportHeader = 'รายงานการดื่มน้ำประจำเดือน';
+  static const String monthlyReportHeader = 'รายงานการดื่มน้ำรายเดือน';
   static const String monthlyEmptyText = 'ยังไม่มีประวัติการดื่มน้ำในเดือนนี้';
   static const String backButtonText = 'ย้อนกลับ';
 
-  static String waterCountText(int cups) => 'จำนวนน้ำ: $cups แก้ว';
+  // ux-flow.md S-1 (design รอบ demo/record-water): "<daily_water_count> แก้ว"
+  static String waterCountText(int cups) => '$cups แก้ว';
   static String monthlyAverageText(String average) =>
       'ค่าเฉลี่ย: $average แก้ว/วัน';
 }

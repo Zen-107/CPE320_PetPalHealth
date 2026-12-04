@@ -49,13 +49,14 @@ void main() {
   }
 
   group('S-1 หน้าจอหลัก', () {
-    testWidgets('UI_S1_button_label_and_plus_icon_per_ux_flow', (tester) async {
+    testWidgets('UI_S1_plus_button_per_ux_flow', (tester) async {
       now = t(8, 10, 0);
       await pumpApp(tester);
-      expect(find.descendant(of: logButton, matching: find.text('ดื่มน้ำ 1 แก้ว')),
+      // ux-flow.md S-1 รอบ demo/record-water: ปุ่มแสดง "+" อย่างเดียว
+      // คำไทย "ดื่มน้ำ 1 แก้ว" ย้ายไปเป็น tooltip
+      expect(find.descendant(of: logButton, matching: find.text('+')),
           findsOneWidget);
-      expect(find.descendant(of: logButton, matching: find.byIcon(Icons.add)),
-          findsOneWidget);
+      expect(find.byTooltip('ดื่มน้ำ 1 แก้ว'), findsOneWidget);
       // DECIDED (owner dashboard รอบ 3 ข้อ 7): ปุ่มรายงานเป็นปุ่มไอคอน + tooltip
       // 「รายงานรายเดือน」 ไม่มีข้อความบนปุ่ม (spec เปลี่ยน — เดิมหาข้อความบนปุ่ม)
       expect(tester.widget<IconButton>(reportButton).tooltip, 'รายงานรายเดือน');
@@ -68,7 +69,7 @@ void main() {
         (tester) async {
       now = t(8, 10, 0);
       await pumpApp(tester);
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 0 แก้ว');
+      expect(textOf(tester, countText), '0 แก้ว');
       expect(barValue(tester), 0.0);
       expect(textOf(tester, energyText), '0%');
       expect(textOf(tester, statusText), critical);
@@ -78,7 +79,7 @@ void main() {
       now = t(8, 10, 0);
       await pumpApp(tester);
       await tapLog(tester);
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 1 แก้ว');
+      expect(textOf(tester, countText), '1 แก้ว');
       expect(barValue(tester), closeTo(0.125, 1e-9));
       expect(textOf(tester, energyText), '12.5%');
     });
@@ -92,7 +93,7 @@ void main() {
       expect(find.byKey(const ValueKey('water_pet_image_critical')),
           findsOneWidget);
       await tapLog(tester);
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 4 แก้ว');
+      expect(textOf(tester, countText), '4 แก้ว');
       expect(textOf(tester, energyText), '50%');
       expect(textOf(tester, statusText), tired);
       expect(find.byKey(const ValueKey('water_pet_image_tired')),
@@ -122,7 +123,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(toast, findsOneWidget);
       expect(find.text(toastText), findsOneWidget);
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 1 แก้ว');
+      expect(textOf(tester, countText), '1 แก้ว');
       expect(textOf(tester, energyText), '12.5%');
     });
 
@@ -171,7 +172,7 @@ void main() {
       now = t(8, 10, 5);
       await tapLog(tester);
       await tester.pump(const Duration(milliseconds: 300));
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 2 แก้ว');
+      expect(textOf(tester, countText), '2 แก้ว');
       expect(toast, findsNothing);
       expect(c.state.lastLoggedAt, t(8, 10, 5));
     });
@@ -185,7 +186,7 @@ void main() {
       await tester.tap(logButton);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 1 แก้ว');
+      expect(textOf(tester, countText), '1 แก้ว');
       expect(find.text(toastText), findsOneWidget);
     });
 
@@ -194,7 +195,7 @@ void main() {
       now = t(8, 5, 0);
       await pumpApp(tester,
           WaterState(cups: 5, lastLoggedAt: t(8, 4, 30), history: const []));
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 0 แก้ว');
+      expect(textOf(tester, countText), '0 แก้ว');
       expect(barValue(tester), 0.0);
       expect(textOf(tester, energyText), '0%');
       expect(textOf(tester, statusText), critical);
@@ -204,7 +205,7 @@ void main() {
       now = t(8, 4, 59);
       await pumpApp(tester,
           WaterState(cups: 5, lastLoggedAt: t(8, 4, 30), history: const []));
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 5 แก้ว');
+      expect(textOf(tester, countText), '5 แก้ว');
       expect(textOf(tester, energyText), '62.5%');
     });
 
@@ -213,12 +214,12 @@ void main() {
       now = t(8, 4, 59);
       await pumpApp(tester,
           WaterState(cups: 5, lastLoggedAt: t(8, 4, 30), history: const []));
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 5 แก้ว');
+      expect(textOf(tester, countText), '5 แก้ว');
       now = t(8, 5, 0);
       // จำลองแอปกลับมา foreground (ux-flow §3 ข้อ 1 ระบบตรวจเวลา)
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 0 แก้ว');
+      expect(textOf(tester, countText), '0 แก้ว');
       expect(textOf(tester, energyText), '0%');
     });
 
@@ -227,15 +228,15 @@ void main() {
       now = t(8, 5, 1);
       await pumpApp(tester,
           WaterState(cups: 3, lastLoggedAt: t(8, 4, 58), history: const []));
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 0 แก้ว');
+      expect(textOf(tester, countText), '0 แก้ว');
       await tapLog(tester);
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text(toastText), findsOneWidget);
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 0 แก้ว');
+      expect(textOf(tester, countText), '0 แก้ว');
       await tester.pumpAndSettle(const Duration(seconds: 3));
       now = t(8, 5, 3);
       await tapLog(tester);
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 1 แก้ว');
+      expect(textOf(tester, countText), '1 แก้ว');
     });
 
     testWidgets('EC1_S1_12_cups_bar_full_100_but_count_12', (tester) async {
@@ -243,7 +244,7 @@ void main() {
       await pumpApp(tester,
           WaterState(cups: 11, lastLoggedAt: t(8, 19, 0), history: const []));
       await tapLog(tester);
-      expect(textOf(tester, countText), 'จำนวนน้ำ: 12 แก้ว');
+      expect(textOf(tester, countText), '12 แก้ว');
       expect(barValue(tester), 1.0);
       expect(textOf(tester, energyText), '100%');
       expect(textOf(tester, statusText), happy);
@@ -263,14 +264,14 @@ void main() {
       await pumpApp(tester);
       await tester.tap(reportButton);
       await tester.pumpAndSettle();
-      expect(find.text('รายงานการดื่มน้ำประจำเดือน'), findsOneWidget);
+      expect(find.text('รายงานการดื่มน้ำรายเดือน'), findsOneWidget);
       final back = find.byKey(const Key('water_report_back_button'));
       expect(back, findsOneWidget);
       expect(find.byTooltip('ย้อนกลับ'), findsOneWidget);
       await tester.tap(back);
       await tester.pumpAndSettle();
       expect(logButton, findsOneWidget);
-      expect(find.text('รายงานการดื่มน้ำประจำเดือน'), findsNothing);
+      expect(find.text('รายงานการดื่มน้ำรายเดือน'), findsNothing);
     });
 
     testWidgets('AC6_S2_average_4_5_and_daily_history_list', (tester) async {

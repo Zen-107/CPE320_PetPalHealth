@@ -99,7 +99,7 @@ void main() {
       expectMood(tester, PetMood.critical);
       await tester.tap(logButton);
       await tester.pumpAndSettle();
-      expect(tester.widget<Text>(countText).data, 'จำนวนน้ำ: 4 แก้ว');
+      expect(tester.widget<Text>(countText).data, '4 แก้ว');
       expectMood(tester, PetMood.tired);
     });
 
@@ -110,7 +110,7 @@ void main() {
       expectMood(tester, PetMood.tired);
       await tester.tap(logButton);
       await tester.pumpAndSettle();
-      expect(tester.widget<Text>(countText).data, 'จำนวนน้ำ: 7 แก้ว');
+      expect(tester.widget<Text>(countText).data, '7 แก้ว');
       expectMood(tester, PetMood.happy);
     });
 

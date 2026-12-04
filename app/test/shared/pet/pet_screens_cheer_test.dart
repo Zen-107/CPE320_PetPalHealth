@@ -75,7 +75,7 @@ void main() {
 
       await tester.tap(waterLog);
       await tester.pump();
-      expect(tester.widget<Text>(waterCount).data, 'จำนวนน้ำ: 1 แก้ว');
+      expect(tester.widget<Text>(waterCount).data, '1 แก้ว');
       expect(c.petCheerCount, 1);
       expect(petIn(tester).cheerTrigger, 1);
       await tester.pump(const Duration(milliseconds: 100));
@@ -166,7 +166,7 @@ void main() {
       await tester.tap(waterLog);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      expect(tester.widget<Text>(waterCount).data, 'จำนวนน้ำ: 2 แก้ว');
+      expect(tester.widget<Text>(waterCount).data, '2 แก้ว');
       expect(waterToast, findsOneWidget, reason: 'ถูกบล็อกจริง');
       expect(c.petCheerCount, 0);
       expect(petIn(tester).cheerTrigger, 0);

@@ -549,14 +549,24 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
             ),
             const Spacer(),
             // ปุ่ม "+" (Water Log Button)
-            FilledButton.icon(
-              key: const Key('water_log_button'),
-              onPressed: _onLogPressed,
-              icon: const AssetImageOrIcon(
-                assetPath: WaterRules.waterPlusIcon,
-                fallbackIcon: Icons.add,
+            // ux-flow.md S-1 (design รอบ demo/record-water): ปุ่มแสดง "+" อย่างเดียว
+            Tooltip(
+              message: WaterRules.logButtonTooltip,
+              child: Semantics(
+                label: WaterRules.logButtonTooltip,
+                button: true,
+                excludeSemantics: true,
+                child: FilledButton(
+                  key: const Key('water_log_button'),
+                  onPressed: _onLogPressed,
+                  child: Text(
+                    WaterRules.logButtonText,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: theme.colorScheme.onPrimary,
+                    ),
+                  ),
+                ),
               ),
-              label: const Text(WaterRules.logButtonText),
             ),
           ],
         ),
