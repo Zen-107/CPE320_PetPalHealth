@@ -7,6 +7,7 @@ import 'package:petpal_health/features/signup/signup_controller.dart';
 import 'package:petpal_health/features/signup/signup_logic.dart';
 import 'package:petpal_health/features/signup/signup_models.dart';
 import 'package:petpal_health/features/signup/signup_repository.dart';
+import 'package:petpal_health/features/signup/signup_rules.dart';
 
 Future<SaveProfileOutcome> save(
   SignupController c, {
@@ -126,6 +127,70 @@ void main() {
       await expectLater(repo.signUpWithEmail('new@email.com', 'abcde'),
           throwsA(isA<ArgumentError>()));
       expect(await repo.registeredEmailSet(), isEmpty);
+    });
+  });
+
+  // BOUNDARY: รหัสผ่านใหม่ (AC-3) และรหัสตอนสมัคร (AC-1) ที่ค่าขอบ min_password_length
+  // game-rules §1: min_password_length = 6 → ยาว min-1 ถูกปฏิเสธ, ยาว min และ min+1 ผ่าน
+  group('BOUNDARY AC-3 / AC-1 รหัสผ่านผ่าน repository และ controller', () {
+    const min = SignupRules.minPasswordLength;
+    const oldPw = 'secret1';
+
+    FakeAuthRepository repoWithAccount() =>
+        FakeAuthRepository(registeredAccounts: {'a@b.com': oldPw});
+
+    test('BOUNDARY_AC3_repository_reset_len_min_minus_1_rejected_old_password_kept',
+        () async {
+      final repo = repoWithAccount();
+      final pw = 'a' * (min - 1);
+      await expectLater(
+          repo.resetPassword('a@b.com', pw), throwsA(isA<ArgumentError>()));
+      await repo.signInWithEmail('a@b.com', oldPw); // ไม่ถูกบันทึก
+      await expectLater(repo.signInWithEmail('a@b.com', pw),
+          throwsA(isA<InvalidCredentialsException>()));
+    });
+
+    test('BOUNDARY_AC3_repository_reset_len_0_rejected', () async {
+      final repo = repoWithAccount();
+      await expectLater(
+          repo.resetPassword('a@b.com', ''), throwsA(isA<ArgumentError>()));
+      await repo.signInWithEmail('a@b.com', oldPw);
+    });
+
+    for (final len in [min, min + 1]) {
+      test('BOUNDARY_AC3_repository_reset_len_${len}_saved_and_usable',
+          () async {
+        final repo = repoWithAccount();
+        final pw = 'b' * len;
+        await repo.resetPassword('a@b.com', pw); // ต้องไม่ throw
+        await repo.signInWithEmail('a@b.com', pw);
+        await expectLater(repo.signInWithEmail('a@b.com', oldPw),
+            throwsA(isA<InvalidCredentialsException>()));
+      });
+    }
+
+    test('BOUNDARY_AC3_controller_reset_len_min_minus_1_false_len_min_true',
+        () async {
+      final repo = repoWithAccount();
+      final c = SignupController(repository: repo);
+      await c.load();
+      expect(await c.resetPassword('a@b.com', 'c' * (min - 1)), isFalse);
+      expect(await c.resetPassword('a@b.com', 'c' * min), isTrue);
+      await repo.signInWithEmail('a@b.com', 'c' * min);
+    });
+
+    test('BOUNDARY_AC1_repository_signup_len_min_minus_1_rejected', () async {
+      final repo = FakeAuthRepository();
+      await expectLater(repo.signUpWithEmail('new@email.com', 'a' * (min - 1)),
+          throwsA(isA<ArgumentError>()));
+      expect(await repo.registeredEmailSet(), isEmpty);
+    });
+
+    test('BOUNDARY_AC1_repository_signup_len_min_accepted', () async {
+      final repo = FakeAuthRepository();
+      final session = await repo.signUpWithEmail('new@email.com', 'a' * min);
+      expect(session.email, 'new@email.com');
+      expect(await repo.registeredEmailSet(), contains('new@email.com'));
     });
   });
 

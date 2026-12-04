@@ -7,6 +7,7 @@ import 'package:petpal_health/features/signup/screens/signup_new_password_screen
 import 'package:petpal_health/features/signup/signup_controller.dart';
 import 'package:petpal_health/features/signup/signup_models.dart';
 import 'package:petpal_health/features/signup/signup_repository.dart';
+import 'package:petpal_health/features/signup/signup_rules.dart';
 import 'package:petpal_health/features/water/water_controller.dart';
 import 'package:petpal_health/features/water/water_models.dart';
 import 'package:petpal_health/features/water/water_repository.dart';
@@ -169,6 +170,33 @@ void main() {
       expect(k('signup_password_error_text'), findsOneWidget);
       expect(enabled(tester, k('signup_submit_button')), isFalse);
     });
+
+    // BOUNDARY AC-1: ความยาว 0, 1, min-1, min, min+1 (game-rules §1 min_password_length = 6)
+    // 0 = ไม่มี error ปุ่ม disabled (ui-spec Q-3), 1..5 = error + disabled, >= 6 = ไม่มี error + enabled
+    for (final (len, showsError, canSubmit) in <(int, bool, bool)>[
+      (0, false, false),
+      (1, true, false),
+      (SignupRules.minPasswordLength - 1, true, false),
+      (SignupRules.minPasswordLength, false, true),
+      (SignupRules.minPasswordLength + 1, false, true),
+    ]) {
+      testWidgets(
+          'BOUNDARY_AC1_S2_password_len_${len}_error_${showsError}_button_$canSubmit',
+          (tester) async {
+        await pumpApp(
+            tester, SignupController(repository: FakeAuthRepository()));
+        await openSignupS2(tester);
+        await enter(tester, 'signup_email_field', 'new@email.com');
+        await enter(tester, 'signup_password_field', 'x' * len);
+        if (showsError) {
+          expect(textOf(tester, k('signup_password_error_text')), pwShortS2);
+        } else {
+          expect(k('signup_password_error_text'), findsNothing);
+          expect(find.text(pwShortS2), findsNothing);
+        }
+        expect(enabled(tester, k('signup_submit_button')), canSubmit);
+      });
+    }
 
     testWidgets('UXFLOW_happy_path_signup_goes_to_onboarding_S6',
         (tester) async {
@@ -344,6 +372,26 @@ void main() {
       expect(k('signup_password_reset_success_toast'), findsOneWidget);
       await repo.signInWithEmail('a@b.com', 'abcdef');
     });
+    // BOUNDARY AC-3: S-5 ตั้งรหัสผ่านใหม่ที่ min-1 / min / min+1
+    for (final (len, showsError, canSave) in <(int, bool, bool)>[
+      (SignupRules.minPasswordLength - 1, true, false),
+      (SignupRules.minPasswordLength, false, true),
+      (SignupRules.minPasswordLength + 1, false, true),
+    ]) {
+      testWidgets(
+          'BOUNDARY_AC3_S5_new_password_len_${len}_error_${showsError}_save_$canSave',
+          (tester) async {
+        await pumpS5(tester);
+        await enter(tester, 'signup_new_password_field', 'y' * len);
+        if (showsError) {
+          expect(textOf(tester, k('signup_new_password_error_text')),
+              pwShortS5);
+        } else {
+          expect(k('signup_new_password_error_text'), findsNothing);
+        }
+        expect(enabled(tester, k('signup_new_password_save_button')), canSave);
+      });
+    }
   });
 
   // ---------------------------------------------------------------------------
